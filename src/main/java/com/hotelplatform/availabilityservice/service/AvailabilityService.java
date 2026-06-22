@@ -1,10 +1,12 @@
 package com.hotelplatform.availabilityservice.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.hotelplatform.availabilityservice.dto.AvailabilityCheckResponse;
 import com.hotelplatform.availabilityservice.dto.AvailabilityRequestDTO;
 import com.hotelplatform.availabilityservice.dto.AvailabilityResponseDTO;
 import com.hotelplatform.availabilityservice.entity.Availability;
@@ -90,6 +92,24 @@ public class AvailabilityService {
                 availability.getTotalRooms(),
                 availability.getAvailableRooms(),
                 availability.getActive()
+        );
+    }
+
+    public AvailabilityCheckResponse checkAvailability(Long hotelId, String roomType, LocalDate date) {
+    Availability availability = availabilityRepository
+            .findByHotelIdAndRoomTypeAndAvailableDateAndActiveTrue(hotelId, roomType, date)
+            .orElse(null);
+
+    if (availability == null) {
+        return new AvailabilityCheckResponse(false, 0, "No existe disponibilidad registrada.");
+    }
+
+    boolean available = availability.getAvailableRooms() > 0;
+
+    return new AvailabilityCheckResponse(
+            available,
+            availability.getAvailableRooms(),
+            available ? "Hay habitaciones disponibles." : "No hay habitaciones disponibles."
         );
     }
 }

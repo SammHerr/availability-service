@@ -337,3 +337,120 @@ Proyecto académico: Plataforma de Reservaciones Hoteleras basada en Microservic
 Universidad Politécnica de Tapachula
 
 Ingeniería en Software
+
+
+---
+
+# Actualización ED3.U1 – Integración SOA, Seguridad y Resiliencia
+
+## Comunicación entre Microservicios
+
+Se implementó comunicación directa con `availability-service` para validar disponibilidad antes de registrar una reservación.
+
+### Flujo implementado
+
+```text
+Cliente
+   ↓
+reservation-service
+   ↓
+availability-service
+   ↓
+PostgreSQL
+```
+
+Proceso:
+
+1. El cliente solicita una reservación.
+2. reservation-service consulta la disponibilidad.
+3. availability-service responde con la cantidad de habitaciones disponibles.
+4. Si existe disponibilidad, la reservación es creada.
+5. Si no existe disponibilidad, la operación es rechazada.
+
+## Seguridad mediante API Key
+
+Para proteger operaciones críticas se implementó autenticación mediante API Key.
+
+### Endpoint protegido
+
+```http
+POST /api/reservations
+```
+
+### Header requerido
+
+```http
+X-API-KEY: hotel-api-key-123
+```
+
+### Respuesta sin API Key
+
+```json
+{
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "API Key inválida o no enviada"
+}
+```
+
+### Respuesta con API Key válida
+
+```http
+201 Created
+```
+
+## Resiliencia
+
+Se implementaron mecanismos básicos de tolerancia a fallos para evitar errores en cascada cuando `availability-service` no está disponible.
+
+### Timeout
+
+```text
+3 segundos
+```
+
+### Retry
+
+```text
+3 intentos automáticos
+```
+
+### Fallback
+
+Cuando `availability-service` no responde, el sistema devuelve una respuesta controlada:
+
+```json
+{
+  "status": 503,
+  "error": "Service Unavailable",
+  "message": "No fue posible conectar con availability-service."
+}
+```
+
+## Madurez REST
+
+Según el Richardson Maturity Model, este microservicio alcanza el **Nivel 2 REST**, debido a que:
+
+* Utiliza recursos claramente definidos.
+* Implementa métodos HTTP apropiados.
+* Utiliza códigos de estado HTTP coherentes.
+* Implementa validaciones y manejo global de excepciones.
+
+### Mejoras futuras
+
+* Implementación de JWT.
+* Incorporación de HATEOAS.
+* Integración con API Gateway.
+* Integración con payment-service y confirmation-service.
+
+## Evidencias
+
+Las evidencias funcionales incluyen:
+
+* Operaciones CRUD completas.
+* Swagger/OpenAPI.
+* Comunicación con availability-service.
+* Prueba sin API Key (401 Unauthorized).
+* Prueba con API Key válida.
+* Prueba de resiliencia con availability-service detenido.
+* Persistencia en PostgreSQL.
